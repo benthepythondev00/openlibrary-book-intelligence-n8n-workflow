@@ -1,0 +1,36 @@
+{
+  "actor": "benthepythondev/openlibrary-book-intelligence",
+  "actor_id": "zdp1brg3BH23fWyqM",
+  "name": "openlibrary-book-intelligence",
+  "title": "📚 Open Library Intelligence - 20M+ Books & Covers",
+  "description": "Search and extract book data from Open Library's database of 20+ million books. Get titles, authors, publishers, publication dates, ISBNs, covers, subjects, and edition info. Search by title, author, ISBN, or subject. Free alternative to Google Books API.",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "AI",
+    "OTHER"
+  ],
+  "store_url": "https://apify.com/benthepythondev/openlibrary-book-intelligence",
+  "markdown_url": "https://apify.com/benthepythondev/openlibrary-book-intelligence.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/openlibrary-book-intelligence",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "price_usd": 5e-05,
+      "title": "Actor Start",
+      "is_one_time": true
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "price_usd": 0.005,
+      "title": "result",
+      "is_one_time": false
+    }
+  ],
+  "upcoming_pricing": null,
+  "stats": {
+    "total_runs": 323,
+    "total_users": 2,
+    "monthly_users": 0
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~openlibrary-book-intelligence"
+}

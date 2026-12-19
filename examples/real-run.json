@@ -1,0 +1,436 @@
+[{
+  "key": "/works/OL1168083W",
+  "title": "1984",
+  "subtitle": null,
+  "author": "George Orwell",
+  "authors": [
+    "George Orwell"
+  ],
+  "author_keys": [
+    "OL118077A"
+  ],
+  "first_publish_year": 1949,
+  "edition_count": 737,
+  "ebook_count": 154,
+  "has_fulltext": true,
+  "public_scan": false,
+  "cover_id": 9267242,
+  "cover_url_small": "https://covers.openlibrary.org/b/id/9267242-S.jpg",
+  "cover_url_medium": "https://covers.openlibrary.org/b/id/9267242-M.jpg",
+  "cover_url_large": "https://covers.openlibrary.org/b/id/9267242-L.jpg",
+  "isbn_10": "9781530043927",
+  "isbns": [
+    "9781530043927",
+    "9780786128686",
+    "9571913103",
+    "1957240709",
+    "9783548204567"
+  ],
+  "publishers": [
+    "Lectorum Publications",
+    "Faber & Faber, Limited",
+    "Albatross Publishers",
+    "HarperCollins Publishers India Pvt Limited",
+    "Orion Publishing Group, Limited"
+  ],
+  "languages": [
+    "pus",
+    "cat",
+    "ara",
+    "spa",
+    "por",
+    "srp",
+    "fre",
+    "dut",
+    "gre",
+    "jpn",
+    "eng",
+    "swe",
+    "ind",
+    "ger",
+    "ukr",
+    "dan",
+    "ita",
+    "heb",
+    "tur",
+    "chi",
+    "pol",
+    "per",
+    "nor",
+    "rum",
+    "urd",
+    "rus",
+    "lit"
+  ],
+  "subjects": [
+    "futurology",
+    "censorship",
+    "surveillance",
+    "rebels",
+    "sting operations",
+    "historical negationism",
+    "memory holes",
+    "thoughtcrime",
+    "Outer Party",
+    "resistance movements"
+  ],
+  "subject_places": [
+    "England",
+    "London",
+    "Londres (Inglaterra)",
+    "Airstrip One",
+    "Oceania"
+  ],
+  "subject_people": [
+    "Big Brother",
+    "Emmanuel Goldstein",
+    "Thought Police",
+    "Winston Smith",
+    "Julia"
+  ],
+  "subject_times": [
+    "20th century",
+    "1984"
+  ],
+  "first_sentence": "Era un dia d’abril fred i lluminós i els rellotges estaven tocant les tretze.",
+  "number_of_pages_median": 314,
+  "ratings_average": 4.3097715,
+  "ratings_count": 481,
+  "want_to_read_count": 7924,
+  "currently_reading_count": 564,
+  "already_read_count": 990,
+  "open_library_url": "https://openlibrary.org/works/OL1168083W",
+  "extracted_at": "2026-12-19T20:44:53.962468"
+},
+{
+  "key": "/works/OL1168007W",
+  "title": "Animal Farm",
+  "subtitle": null,
+  "author": "George Orwell",
+  "authors": [
+    "George Orwell"
+  ],
+  "author_keys": [
+    "OL118077A"
+  ],
+  "first_publish_year": 1945,
+  "edition_count": 663,
+  "ebook_count": 43,
+  "has_fulltext": true,
+  "public_scan": true,
+  "cover_id": 11261770,
+  "cover_url_small": "https://covers.openlibrary.org/b/id/11261770-S.jpg",
+  "cover_url_medium": "https://covers.openlibrary.org/b/id/11261770-M.jpg",
+  "cover_url_large": "https://covers.openlibrary.org/b/id/11261770-L.jpg",
+  "isbn_10": "9780736692427",
+  "isbns": [
+    "9780736692427",
+    "9780786183869",
+    "9798502494618",
+    "9781787302525",
+    "9781846976063"
+  ],
+  "publishers": [
+    "Shanghai Translation Publishing House",
+    "Sweet Cherry Publishing",
+    "Penguin Young Readers Group",
+    "Edicions 62",
+    "AMAZING READS"
+  ],
+  "languages": [
+    "und",
+    "tur",
+    "ita",
+    "tam",
+    "tib",
+    "som",
+    "ukr",
+    "fre",
+    "hin",
+    "yid",
+    "cat",
+    "por",
+    "hun",
+    "eng",
+    "chi",
+    "dan",
+    "nor",
+    "ger",
+    "dut",
+    "pol",
+    "mal",
+    "kor",
+    "jpn",
+    "swe",
+    "tel",
+    "gre",
+    "urd",
+    "rus",
+    "mul",
+    "vie",
+    "spa",
+    "ara"
+  ],
+  "subjects": [
+    "British and Irish fiction (fictional works by one author)",
+    "classic",
+    "animal drama",
+    "Fiction, political",
+    "English literature: literary criticism",
+    "For National Curriculum Key Stage 4 & GCSE",
+    "Fiction, satire",
+    "English literature",
+    "Fiction",
+    "Literature"
+  ],
+  "subject_places": [
+    "United Kingdom"
+  ],
+  "subject_people": [
+    "George Orwell (1903-1950)"
+  ],
+  "subject_times": [],
+  "first_sentence": "MR JONES, of the Manor farm, had locked the hen-houses for the night, but was too drunk to remember to shut the pop-holes.",
+  "number_of_pages_median": 128,
+  "ratings_average": 4.181534,
+  "ratings_count": 639,
+  "want_to_read_count": 4330,
+  "currently_reading_count": 389,
+  "already_read_count": 1214,
+  "open_library_url": "https://openlibrary.org/works/OL1168007W",
+  "extracted_at": "2026-12-19T20:44:53.962485"
+},
+{
+  "key": "/works/OL1167981W",
+  "title": "Animal Farm / Nineteen Eighty-Four",
+  "subtitle": null,
+  "author": "George Orwell",
+  "authors": [
+    "George Orwell",
+    "G Orwell"
+  ],
+  "author_keys": [
+    "OL118077A",
+    "OL12488696A"
+  ],
+  "first_publish_year": 1949,
+  "edition_count": 48,
+  "ebook_count": 12,
+  "has_fulltext": true,
+  "public_scan": false,
+  "cover_id": 10524365,
+  "cover_url_small": "https://covers.openlibrary.org/b/id/10524365-S.jpg",
+  "cover_url_medium": "https://covers.openlibrary.org/b/id/10524365-M.jpg",
+  "cover_url_large": "https://covers.openlibrary.org/b/id/10524365-L.jpg",
+  "isbn_10": "9789706668462",
+  "isbns": [
+    "9789706668462",
+    "9780547504186",
+    "1964960061",
+    "9789390575220",
+    "9798472410786"
+  ],
+  "publishers": [
+    "Editorium, The",
+    "Harcourt",
+    "bnpublishing.com",
+    "Independently Published",
+    "Worth Press"
+  ],
+  "languages": [
+    "spa",
+    "eng"
+  ],
+  "subjects": [
+    "domestic animals",
+    "Satire",
+    "Fiction",
+    "Political fiction",
+    "Science fiction",
+    "Dystopias",
+    "Fables",
+    "literature",
+    "English",
+    "English Political fiction"
+  ],
+  "subject_places": [
+    "England",
+    "London"
+  ],
+  "subject_people": [],
+  "subject_times": [],
+  "first_sentence": "a tone-matched alternative opening.",
+  "number_of_pages_median": 360,
+  "ratings_average": 4.46875,
+  "ratings_count": 32,
+  "want_to_read_count": 441,
+  "currently_reading_count": 29,
+  "already_read_count": 64,
+  "open_library_url": "https://openlibrary.org/works/OL1167981W",
+  "extracted_at": "2026-12-19T20:44:53.962492"
+},
+{
+  "key": "/works/OL1168169W",
+  "title": "Homage to Catalonia",
+  "subtitle": null,
+  "author": "George Orwell",
+  "authors": [
+    "George Orwell",
+    "Jaron Murphy",
+    "ORWELL"
+  ],
+  "author_keys": [
+    "OL118077A",
+    "OL10540872A",
+    "OL9945303A"
+  ],
+  "first_publish_year": 1938,
+  "edition_count": 182,
+  "ebook_count": 9,
+  "has_fulltext": true,
+  "public_scan": false,
+  "cover_id": 7282177,
+  "cover_url_small": "https://covers.openlibrary.org/b/id/7282177-S.jpg",
+  "cover_url_medium": "https://covers.openlibrary.org/b/id/7282177-M.jpg",
+  "cover_url_large": "https://covers.openlibrary.org/b/id/7282177-L.jpg",
+  "isbn_10": "9781070393421",
+  "isbns": [
+    "9781070393421",
+    "1398801933",
+    "9781798272015",
+    "0140182314",
+    "9798698997924"
+  ],
+  "publishers": [
+    "Alan Yayincilik",
+    "Polyglot Publishing",
+    "Macmillan Collector's Library",
+    "Editorial Ariel",
+    "Bibliotech Press"
+  ],
+  "languages": [
+    "cat",
+    "tur",
+    "fre",
+    "spa",
+    "ita",
+    "ger",
+    "swe",
+    "gre",
+    "eng",
+    "rus",
+    "pol"
+  ],
+  "subjects": [
+    "English Personal narratives",
+    "Communism",
+    "Travel",
+    "Spanish Civil Guard",
+    "Politics and government",
+    "British Personal narratives",
+    "English Authors",
+    "Personal narratives",
+    "Récits personnels",
+    "Correspondence"
+  ],
+  "subject_places": [
+    "Catalonia",
+    "Aragon",
+    "Spain",
+    "Espagne",
+    "España"
+  ],
+  "subject_people": [
+    "George Orwell (1903-1950)",
+    "Francisco Franco (1892–1975)"
+  ],
+  "subject_times": [
+    "1931-1939",
+    "1936-1939",
+    "Civil War, 1936-1939"
+  ],
+  "first_sentence": null,
+  "number_of_pages_median": 247,
+  "ratings_average": 4.206897,
+  "ratings_count": 29,
+  "want_to_read_count": 299,
+  "currently_reading_count": 7,
+  "already_read_count": 46,
+  "open_library_url": "https://openlibrary.org/works/OL1168169W",
+  "extracted_at": "2026-12-19T20:44:53.962496"
+},
+{
+  "key": "/works/OL1168126W",
+  "title": "The Road to Wigan Pier",
+  "subtitle": null,
+  "author": "George Orwell",
+  "authors": [
+    "George Orwell"
+  ],
+  "author_keys": [
+    "OL118077A"
+  ],
+  "first_publish_year": 1724,
+  "edition_count": 138,
+  "ebook_count": 11,
+  "has_fulltext": true,
+  "public_scan": true,
+  "cover_id": 116484,
+  "cover_url_small": "https://covers.openlibrary.org/b/id/116484-S.jpg",
+  "cover_url_medium": "https://covers.openlibrary.org/b/id/116484-M.jpg",
+  "cover_url_large": "https://covers.openlibrary.org/b/id/116484-L.jpg",
+  "isbn_10": "9798784471956",
+  "isbns": [
+    "9798784471956",
+    "9781468053753",
+    "9781074668792",
+    "9798739189677",
+    "9780786103041"
+  ],
+  "publishers": [
+    "Penguin Books in association with Secker & Warburg",
+    "Penguin Random House",
+    "Berkley Pub. Corp.",
+    "Hassell Street Press",
+    "Independently Published"
+  ],
+  "languages": [
+    "fre",
+    "pol",
+    "und",
+    "spa",
+    "eng"
+  ],
+  "subjects": [
+    "Social conditions",
+    "Socialism",
+    "Unemployed",
+    "Working class",
+    "Labor and laboring classes",
+    "Unemployment",
+    "Labor",
+    "Fiction",
+    "Literature",
+    "open_syllabus_project"
+  ],
+  "subject_places": [
+    "Great Britain",
+    "Wielka Brytania",
+    "Walia (Wielka Brytania)"
+  ],
+  "subject_people": [],
+  "subject_times": [
+    "20th century",
+    "1918-1939 r.",
+    "1900-1945"
+  ],
+  "first_sentence": "THE FIRST SOUND in the mornings was the clumping of the mill-girls' clogs down the cobbled street.",
+  "number_of_pages_median": 230,
+  "ratings_average": 3.8,
+  "ratings_count": 5,
+  "want_to_read_count": 66,
+  "currently_reading_count": 5,
+  "already_read_count": 7,
+  "open_library_url": "https://openlibrary.org/works/OL1168126W",
+  "extracted_at": "2026-12-19T20:44:53.962499"
+}]

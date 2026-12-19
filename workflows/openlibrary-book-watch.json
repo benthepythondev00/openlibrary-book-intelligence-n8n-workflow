@@ -1,0 +1,321 @@
+{
+  "name": "Monitor Open Library books and ratings with Slack and Sheets",
+  "nodes": [
+    {
+      "name": "Start here",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -340
+      ],
+      "parameters": {
+        "width": 560,
+        "height": 380,
+        "content": "## Weekly Open Library book watch\n\nRuns the [Open Library Book Intelligence](https://apify.com/benthepythondev/openlibrary-book-intelligence) Actor on a schedule for one or more saved searches, compares each book work with the previous run, and sends new books plus edition count, rating, reader count, cover and full-text changes to Slack with optional Google Sheets rows.\n\n**Who it is for:** librarians, publishers, booksellers, reading list curators, researchers and book app developers who watch an author, subject or ISBN list.\n\n**How it works:** set your searches and result cap below, attach an Apify token, run once to seed the snapshot, then activate the schedule. The snapshot lives in n8n workflow static data, so no database is needed.\n\n**Requirements:** an Apify API token in the Header Auth credential named `Authorization: Bearer YOUR_APIFY_TOKEN`. Replace the Slack webhook and Google Sheet placeholders before activating.\n\nCosts come from Apify pay-per-event pricing on the Actor page. On 19 December 2026 the Store page listed the Actor from $4.00 per 1,000 results; on the Free plan a saved book costs $0.005 ($5.00 per 1,000) plus $0.00005 per run start. Each search is a separate Actor run, so narrow `searches` and `maxResults`."
+      }
+    },
+    {
+      "name": "Configure monitoring",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -310
+      ],
+      "parameters": {
+        "width": 380,
+        "height": 270,
+        "content": "### 1. Configure monitoring\nEdit **Set watch settings**. `searches` holds one search per line or semicolon: `type:query`, then optional `|language=eng|from=2000|to=2026|hasFulltext=true`. Types are `query`, `title`, `author`, `subject` and `isbn`. The default watches `author:Ursula K. Le Guin` and `subject:science fiction|language=eng|from=2000|hasFulltext=true`. `maxResults` caps books per search from 1 to 200. At most 20 searches per run."
+      }
+    },
+    {
+      "name": "Weekly schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Set watch settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -180,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "olw000000001",
+              "name": "searches",
+              "value": "author:Ursula K. Le Guin; subject:science fiction|language=eng|from=2000|hasFulltext=true",
+              "type": "string"
+            },
+            {
+              "id": "olw000000002",
+              "name": "maxResults",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "olw000000003",
+              "name": "slackWebhookUrl",
+              "value": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Authorize Apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -310
+      ],
+      "parameters": {
+        "width": 340,
+        "height": 190,
+        "content": "### 2. Authorize Apify\nCreate an **HTTP Request** credential of type **Header Auth** with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Select it on **Run Open Library Book Intelligence**. Never paste a token into the JSON export."
+      }
+    },
+    {
+      "name": "Split watch searches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        40,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const config = $('Set watch settings').first().json;\nconst raw = String(config.searches || '').split(/[\\n;]/).map((line) => line.trim()).filter(Boolean);\nconst TYPES = ['query', 'title', 'author', 'subject', 'isbn'];\nconst maxResults = Math.max(1, Math.min(200, Math.trunc(Number(config.maxResults) || 10)));\nconst seen = new Set();\nconst searches = [];\nfor (const line of raw) {\n  const parts = line.split('|').map((part) => part.trim());\n  const spec = parts.shift() || '';\n  let searchType = 'query';\n  let searchQuery = spec;\n  const match = spec.match(/^([a-zA-Z]+)\\s*:\\s*(.*)$/);\n  if (match && TYPES.includes(match[1].toLowerCase())) {\n    searchType = match[1].toLowerCase();\n    searchQuery = match[2].trim();\n  }\n  if (!searchQuery) throw new Error('Each search line needs a query, for example author:George Orwell');\n  if (searchQuery.length > 200) throw new Error('Each search query must be 200 characters or fewer');\n  let language = '';\n  let publishYearStart = null;\n  let publishYearEnd = null;\n  let hasFulltext = false;\n  for (const part of parts) {\n    if (!part) continue;\n    const eq = part.indexOf('=');\n    if (eq === -1) throw new Error('Search option must be key=value, got: ' + part);\n    const key = part.slice(0, eq).trim().toLowerCase();\n    const value = part.slice(eq + 1).trim();\n    if (key === 'language' || key === 'lang') {\n      language = value.toLowerCase();\n    } else if (key === 'from' || key === 'publishyearstart' || key === 'yearstart') {\n      const n = Number(value);\n      if (!Number.isInteger(n) || n < 1000 || n > 3000) throw new Error('from must be a four digit year');\n      publishYearStart = n;\n    } else if (key === 'to' || key === 'publishyearend' || key === 'yearend') {\n      const n = Number(value);\n      if (!Number.isInteger(n) || n < 1000 || n > 3000) throw new Error('to must be a four digit year');\n      publishYearEnd = n;\n    } else if (key === 'hasfulltext' || key === 'fulltext') {\n      const lowered = value.toLowerCase();\n      if (!['true', 'false', '1', '0', 'yes', 'no'].includes(lowered)) throw new Error('hasFulltext must be true or false');\n      hasFulltext = ['true', '1', 'yes'].includes(lowered);\n    } else {\n      throw new Error('Unknown search option: ' + key);\n    }\n  }\n  if (publishYearStart !== null && publishYearEnd !== null && publishYearStart > publishYearEnd) {\n    throw new Error('from year must be less than or equal to to year');\n  }\n  const watchKey = [\n    searchType,\n    searchQuery.trim().toLowerCase(),\n    'language=' + language,\n    'from=' + (publishYearStart === null ? '' : publishYearStart),\n    'to=' + (publishYearEnd === null ? '' : publishYearEnd),\n    'hasFulltext=' + hasFulltext,\n  ].join('|');\n  if (seen.has(watchKey)) continue;\n  seen.add(watchKey);\n  const actorInput = { searchType, searchQuery: searchQuery.trim(), maxResults };\n  if (language) actorInput.language = language;\n  if (publishYearStart !== null) actorInput.publishYearStart = publishYearStart;\n  if (publishYearEnd !== null) actorInput.publishYearEnd = publishYearEnd;\n  if (hasFulltext) actorInput.hasFulltext = true;\n  searches.push({\n    json: {\n      searchType,\n      searchQuery: searchQuery.trim(),\n      language,\n      publishYearStart,\n      publishYearEnd,\n      hasFulltext,\n      maxResults,\n      watchKey,\n      actorInput,\n      slackWebhookUrl: String(config.slackWebhookUrl || ''),\n    },\n  });\n}\nif (!searches.length) throw new Error('Set at least one search in Set watch settings');\nif (searches.length > 20) throw new Error('At most 20 searches per run');\nreturn searches;"
+      }
+    },
+    {
+      "name": "Run Open Library Book Intelligence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/benthepythondev~openlibrary-book-intelligence/run-sync-get-dataset-items?timeout=300&format=json&clean=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json.actorInput) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "name": "Detect book changes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -310
+      ],
+      "parameters": {
+        "width": 400,
+        "height": 250,
+        "content": "### 3. Detect book changes\nThe Code node ignores `no_results` markers, deduplicates works by search scope and work key, and compares title, authors, first publish year, edition count, ebook count, full-text and public scan flags, cover, ISBN, median pages, rating average and count, reader counts, subjects, languages and publishers with the stored snapshot. New and changed works are ranked by rating count. Removed works are not reported because search ranking and result caps can move a work out of the returned rows. Stale state entries older than 90 days are pruned."
+      }
+    },
+    {
+      "name": "Detect work changes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const requests = $('Split watch searches').all();\nconst items = $input.all();\nconst clean = (value) => value === null || value === undefined ? '' : String(value).trim();\nconst toIntOrNull = (value) => {\n  if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;\n  const n = Number(value);\n  return Number.isFinite(n) ? Math.trunc(n) : null;\n};\nconst toNumOrNull = (value) => {\n  if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;\n  const n = Number(value);\n  return Number.isFinite(n) ? n : null;\n};\nconst toBool = (value) => value === true || value === 1 || ['true', '1', 'yes'].includes(clean(value).toLowerCase());\nconst asList = (value) => Array.isArray(value) ? value.map((item) => clean(item)).filter(Boolean) : [];\nconst rawRows = [];\nfor (let i = 0; i < items.length; i++) {\n  const entry = items[i].json;\n  const request = requests[i] && requests[i].json ? requests[i].json : {};\n  let list = [];\n  if (Array.isArray(entry)) {\n    list = entry;\n  } else if (entry && Array.isArray(entry.items)) {\n    list = entry.items;\n  } else if (entry && Array.isArray(entry.data)) {\n    list = entry.data;\n  } else if (entry && typeof entry === 'object') {\n    list = [entry];\n  }\n  for (const row of list) {\n    if (row && typeof row === 'object') rawRows.push({ request, row });\n  }\n}\nconst workKeyFromRow = (row) => {\n  const direct = clean(row.key);\n  if (direct.startsWith('/works/')) return direct;\n  const url = clean(row.open_library_url);\n  const match = url.match(/\\/works\\/[A-Za-z0-9]+/);\n  return match ? match[0] : '';\n};\nconst candidates = new Map();\nfor (const { request, row } of rawRows) {\n  if (row.status === 'no_results') continue;\n  const workKey = workKeyFromRow(row);\n  if (!workKey) continue;\n  const watchKey = clean(request.watchKey);\n  const searchType = clean(request.searchType) || 'query';\n  const searchQuery = clean(request.searchQuery);\n  const book = {\n    work_key: workKey,\n    title: clean(row.title),\n    subtitle: clean(row.subtitle),\n    author: clean(row.author),\n    authors: asList(row.authors),\n    author_keys: asList(row.author_keys),\n    first_publish_year: toIntOrNull(row.first_publish_year),\n    edition_count: toIntOrNull(row.edition_count),\n    ebook_count: toIntOrNull(row.ebook_count),\n    has_fulltext: toBool(row.has_fulltext),\n    public_scan: toBool(row.public_scan),\n    cover_id: toIntOrNull(row.cover_id),\n    cover_url_small: clean(row.cover_url_small),\n    cover_url_medium: clean(row.cover_url_medium),\n    cover_url_large: clean(row.cover_url_large),\n    isbn_10: clean(row.isbn_10),\n    isbns: asList(row.isbns),\n    publishers: asList(row.publishers),\n    languages: asList(row.languages),\n    subjects: asList(row.subjects),\n    subject_places: asList(row.subject_places),\n    subject_people: asList(row.subject_people),\n    subject_times: asList(row.subject_times),\n    first_sentence: clean(row.first_sentence),\n    number_of_pages_median: toIntOrNull(row.number_of_pages_median),\n    ratings_average: toNumOrNull(row.ratings_average),\n    ratings_count: toIntOrNull(row.ratings_count),\n    want_to_read_count: toIntOrNull(row.want_to_read_count),\n    currently_reading_count: toIntOrNull(row.currently_reading_count),\n    already_read_count: toIntOrNull(row.already_read_count),\n    open_library_url: clean(row.open_library_url) || ('https://openlibrary.org' + workKey),\n    source: clean(row.source) || 'Open Library Book Intelligence',\n    search: searchQuery,\n    search_type: searchType,\n    watch_key: watchKey,\n  };\n  const key = watchKey + '||' + workKey;\n  if (!candidates.has(key)) candidates.set(key, book);\n}\nif (!candidates.size) return [];\nconst staticData = $getWorkflowStaticData('global');\nconst previous = staticData.openLibraryBooksSeen && typeof staticData.openLibraryBooksSeen === 'object' ? staticData.openLibraryBooksSeen : {};\nconst next = { ...previous };\nconst now = new Date().toISOString();\nconst changes = [];\nconst intFields = ['first_publish_year', 'edition_count', 'ebook_count', 'cover_id', 'ratings_count', 'want_to_read_count', 'currently_reading_count', 'already_read_count', 'number_of_pages_median'];\nconst listFields = ['subjects', 'languages', 'publishers'];\nconst boolFields = ['has_fulltext', 'public_scan'];\nconst tracked = ['title', 'subtitle', 'author', 'first_publish_year', 'edition_count', 'ebook_count', 'has_fulltext', 'public_scan', 'cover_id', 'isbn_10', 'ratings_average', 'ratings_count', 'want_to_read_count', 'currently_reading_count', 'already_read_count', 'number_of_pages_median', 'subjects', 'languages', 'publishers'];\nfor (const [key, row] of candidates) {\n  const prev = previous[key];\n  if (!prev || typeof prev !== 'object') {\n    next[key] = { ...row, first_seen: now, last_seen: now };\n    changes.push({\n      ...row,\n      change_type: 'new',\n      changed_fields: [],\n      previous: {},\n      edition_delta: 0,\n      ratings_count_delta: 0,\n      want_to_read_delta: 0,\n      first_seen: now,\n      last_seen: now,\n    });\n    continue;\n  }\n  const changed = [];\n  for (const field of tracked) {\n    if (listFields.includes(field)) {\n      if (JSON.stringify(row[field]) !== JSON.stringify(asList(prev[field]))) changed.push(field);\n    } else if (intFields.includes(field)) {\n      if (row[field] !== toIntOrNull(prev[field])) changed.push(field);\n    } else if (field === 'ratings_average') {\n      if (row[field] !== toNumOrNull(prev[field])) changed.push(field);\n    } else if (boolFields.includes(field)) {\n      if (row[field] !== toBool(prev[field])) changed.push(field);\n    } else if (clean(row[field]) !== clean(prev[field])) {\n      changed.push(field);\n    }\n  }\n  const firstSeen = clean(prev.first_seen) || now;\n  if (!changed.length) {\n    next[key] = { ...prev, ...row, first_seen: firstSeen, last_seen: now };\n    continue;\n  }\n  const previousValues = {};\n  for (const field of changed) {\n    if (listFields.includes(field)) previousValues[field] = asList(prev[field]);\n    else if (intFields.includes(field)) previousValues[field] = toIntOrNull(prev[field]);\n    else if (field === 'ratings_average') previousValues[field] = toNumOrNull(prev[field]);\n    else if (boolFields.includes(field)) previousValues[field] = toBool(prev[field]);\n    else previousValues[field] = clean(prev[field]);\n  }\n  const editionDelta = (row.edition_count || 0) - (toIntOrNull(prev.edition_count) || 0);\n  const ratingsCountDelta = (row.ratings_count || 0) - (toIntOrNull(prev.ratings_count) || 0);\n  const wantDelta = (row.want_to_read_count || 0) - (toIntOrNull(prev.want_to_read_count) || 0);\n  next[key] = { ...row, first_seen: firstSeen, last_seen: now };\n  changes.push({\n    ...row,\n    change_type: 'updated',\n    changed_fields: changed,\n    previous: previousValues,\n    edition_delta: editionDelta,\n    ratings_count_delta: ratingsCountDelta,\n    want_to_read_delta: wantDelta,\n    first_seen: firstSeen,\n    last_seen: now,\n  });\n}\nconst cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;\nfor (const key of Object.keys(next)) {\n  const entry = next[key];\n  if (!entry || typeof entry !== 'object') continue;\n  const seen = Date.parse(clean(entry.last_seen));\n  if (Number.isFinite(seen) && seen < cutoff) delete next[key];\n}\nstaticData.openLibraryBooksSeen = next;\nif (!changes.length) return [];\nchanges.sort((a, b) => {\n  if (a.change_type !== b.change_type) return a.change_type === 'new' ? -1 : 1;\n  const ratingDiff = (b.ratings_count || -1) - (a.ratings_count || -1);\n  if (ratingDiff !== 0) return ratingDiff;\n  const titleDiff = clean(a.title).toLowerCase().localeCompare(clean(b.title).toLowerCase());\n  if (titleDiff !== 0) return titleDiff;\n  return clean(a.search).toLowerCase().localeCompare(clean(b.search).toLowerCase());\n});\nconst newCount = changes.filter((row) => row.change_type === 'new').length;\nconst updatedCount = changes.length - newCount;\nconst parts = [];\nif (newCount) parts.push(newCount + ' new');\nif (updatedCount) parts.push(updatedCount + ' updated');\nconst subject = 'Open Library book monitor: ' + parts.join(', ');\nconst fmtRating = (value) => value === null || value === undefined ? '?' : Number(value).toFixed(2);\nconst lines = changes.map((row, index) => {\n  let status = row.change_type;\n  if (row.change_type === 'updated') {\n    const bits = [];\n    if (row.changed_fields.includes('edition_count')) {\n      bits.push('edition_count ' + (row.previous.edition_count === null || row.previous.edition_count === undefined ? '?' : row.previous.edition_count) + ' -> ' + (row.edition_count === null || row.edition_count === undefined ? '?' : row.edition_count));\n    }\n    if (row.changed_fields.includes('ratings_average') || row.changed_fields.includes('ratings_count')) {\n      bits.push('rating ' + fmtRating(row.previous.ratings_average) + ' from ' + (row.previous.ratings_count === null || row.previous.ratings_count === undefined ? '?' : row.previous.ratings_count) + ' -> ' + fmtRating(row.ratings_average) + ' from ' + (row.ratings_count === null || row.ratings_count === undefined ? '?' : row.ratings_count));\n    }\n    if (row.changed_fields.includes('want_to_read_count')) {\n      bits.push('want_to_read ' + (row.previous.want_to_read_count === null || row.previous.want_to_read_count === undefined ? '?' : row.previous.want_to_read_count) + ' -> ' + (row.want_to_read_count === null || row.want_to_read_count === undefined ? '?' : row.want_to_read_count));\n    }\n    if (row.changed_fields.includes('has_fulltext')) {\n      bits.push('has_fulltext ' + row.previous.has_fulltext + ' -> ' + row.has_fulltext);\n    }\n    const others = row.changed_fields.filter((field) => !['edition_count', 'ratings_average', 'ratings_count', 'want_to_read_count', 'has_fulltext'].includes(field));\n    if (others.length) bits.push(others.join(', '));\n    status = 'updated: ' + bits.join('; ');\n  }\n  const meta = [];\n  if (row.search) meta.push(row.search_type + ' ' + row.search);\n  meta.push(row.first_publish_year ? String(row.first_publish_year) : 'year unknown');\n  meta.push((row.edition_count || 0) + ' editions');\n  if (row.ratings_count) meta.push(fmtRating(row.ratings_average) + ' avg from ' + row.ratings_count + ' ratings');\n  if (row.already_read_count) meta.push(row.already_read_count + ' read');\n  const block = [\n    (index + 1) + '. ' + (row.title || '?') + (row.author ? ' by ' + row.author : '') + ' (' + status + ')',\n    meta.join(' | '),\n  ];\n  if (row.subjects && row.subjects.length) block.push('subjects: ' + row.subjects.slice(0, 5).join(', '));\n  if (row.cover_url_medium) block.push('cover: ' + row.cover_url_medium);\n  block.push(row.open_library_url || '');\n  return block.join('\\n');\n});\nconst settings = $('Set watch settings').first().json;\nreturn [{\n  json: {\n    count: changes.length,\n    new_count: newCount,\n    updated_count: updatedCount,\n    subject,\n    digest: lines.join('\\n\\n') + '\\n\\nPowered by https://apify.com/benthepythondev/openlibrary-book-intelligence',\n    slackWebhookUrl: clean(settings.slackWebhookUrl),\n    books: changes,\n  },\n}];"
+      }
+    },
+    {
+      "name": "Send Slack digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.slackWebhookUrl }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": {{ JSON.stringify($json.subject + '\\n\\n' + $json.digest) }}\n}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "name": "Split book rows",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        760,
+        120
+      ],
+      "parameters": {
+        "fieldToSplitOut": "books",
+        "options": {}
+      }
+    },
+    {
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1020,
+        120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Open Library Books"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Deliver the digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        -310
+      ],
+      "parameters": {
+        "width": 360,
+        "height": 200,
+        "content": "### 4. Deliver the digest\nReplace the Slack webhook URL in **Set watch settings** and the Google Sheet ID on **Append to Google Sheets**. Both destinations receive the same new and changed book works. When a run finds no changes, the Code node returns no items and both delivery nodes are skipped."
+      }
+    }
+  ],
+  "connections": {
+    "Weekly schedule": {
+      "main": [
+        [
+          {
+            "node": "Set watch settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set watch settings": {
+      "main": [
+        [
+          {
+            "node": "Split watch searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split watch searches": {
+      "main": [
+        [
+          {
+            "node": "Run Open Library Book Intelligence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Open Library Book Intelligence": {
+      "main": [
+        [
+          {
+            "node": "Detect work changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect work changes": {
+      "main": [
+        [
+          {
+            "node": "Send Slack digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split book rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split book rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "openlibrary-book-watch-v1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

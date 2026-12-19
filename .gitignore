@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+node_modules/
+.DS_Store
+openlibrary-books.json
+openlibrary-books-state.json
+openlibrary-books-digest.txt

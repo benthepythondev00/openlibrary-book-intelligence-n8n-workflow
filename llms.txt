@@ -1,0 +1,34 @@
+# Open Library Book Watch with n8n
+
+> Importable n8n workflow and GitHub Action that run the Open Library Book Intelligence Apify Actor for one or more saved searches, compare each book work with the previous run, and send new books plus edition count, rating, reader count, cover and full-text changes to Slack with optional Google Sheets rows.
+
+## Key facts
+
+- Workflow file: `workflows/openlibrary-book-watch.json`
+- Actor: https://apify.com/benthepythondev/openlibrary-book-intelligence
+- Business: apify, publisher benthepythondev
+- Purpose: monitor Open Library works by keyword, title, author, subject or ISBN and report new books and book changes across runs
+- Search syntax: `type:query` with optional `|language=eng|from=2000|to=2026|hasFulltext=true`; types are query, title, author, subject and isbn
+- Outputs: work_key, title, subtitle, author, authors, author_keys, first_publish_year, edition_count, ebook_count, has_fulltext, public_scan, cover_id, cover_url_small, cover_url_medium, cover_url_large, isbn_10, isbns, publishers, languages, subjects, subject_places, subject_people, subject_times, first_sentence, number_of_pages_median, ratings_average, ratings_count, want_to_read_count, currently_reading_count, already_read_count, open_library_url, source, search, search_type, watch_key, change_type, changed_fields, previous, edition_delta, ratings_count_delta, want_to_read_delta, first_seen, last_seen
+- Change detection: works keyed by search scope and Open Library work key in n8n workflow static data or a JSON state file for the GitHub Action; entries unseen for 90 days are pruned; removed works are not reported
+- Deliveries: Slack incoming webhook, Google Sheets append, or JSON and digest files from the GitHub Action
+- Credentials: one Apify API token in a Header Auth credential. No Open Library API key, login, proxy, database or LLM key.
+- Price: Apify pay-per-event billing on the Actor page. On 19 December 2026 the Store page listed the Actor from $4.00 per 1,000 results; Free plan event prices were $0.00005 per run start and $0.005 per saved book.
+- Data source: Open Library (openlibrary.org), a project of the Internet Archive. The Internet Archive does not assert new copyright or proprietary rights over Open Library database material; see https://openlibrary.org/developers/licensing and https://openlibrary.org/developers/api
+
+## Files
+
+- [README.md](https://github.com/benthepythondev00/openlibrary-book-intelligence-n8n-workflow/blob/main/README.md): setup, search syntax, outputs, cost and FAQ
+- [openlibrary-book-watch.json](https://github.com/benthepythondev00/openlibrary-book-intelligence-n8n-workflow/blob/main/workflows/openlibrary-book-watch.json): importable n8n workflow
+- [action.yml](https://github.com/benthepythondev00/openlibrary-book-intelligence-n8n-workflow/blob/main/action.yml): composite GitHub Action
+- [run_openlibrary_watch.py](https://github.com/benthepythondev00/openlibrary-book-intelligence-n8n-workflow/blob/main/scripts/run_openlibrary_watch.py): standard-library Python runner
+- [real-run.json](https://github.com/benthepythondev00/openlibrary-book-intelligence-n8n-workflow/blob/main/examples/real-run.json): five real rows from the live Actor run on 19 December 2026
+
+## Links
+
+- Open Library Book Intelligence Actor: https://apify.com/benthepythondev/openlibrary-book-intelligence
+- Apify Actor runs API: https://docs.apify.com/api/v2/act-runs-post
+- GitHub Action metadata syntax: https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions
+- Open Library API documentation: https://openlibrary.org/developers/api
+- Open Library licensing statement: https://openlibrary.org/developers/licensing
+- Open Library data dumps: https://openlibrary.org/developers/dumps
